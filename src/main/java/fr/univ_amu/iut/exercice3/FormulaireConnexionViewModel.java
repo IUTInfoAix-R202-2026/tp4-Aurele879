@@ -36,7 +36,9 @@ public class FormulaireConnexionViewModel {
     // TODO exercice 3 : rendre le formulaire "validable" uniquement quand
     // l'identifiant ET le mot de passe sont non vides.
     //
-    // Astuce : validable.bind(identifiant.isNotEmpty().and(motDePasse.isNotEmpty()));
+    // Astuce :
+    // validable.bind(identifiant.isNotEmpty().and(motDePasse.isNotEmpty()));
+    validable.bind(identifiant.isNotEmpty().and(motDePasse.isNotEmpty()));
   }
 
   public StringProperty identifiantProperty() {
@@ -60,12 +62,21 @@ public class FormulaireConnexionViewModel {
    * vers l'appelant : c'est l'interface qui doit rester maîtresse de l'affichage.
    */
   public void connecterCommand() {
-    // TODO exercice 3 : implémenter la commande de connexion.
-    //
-    // 1. Publier "Connexion en cours..." dans statut.
-    // 2. Demander au serviceAuth de connecter identifiant + motDePasse.
-    // 3. Selon le résultat, publier un message clair dans statut :
-    //    - succès : "Bienvenue " + identifiant + " !"
-    //    - échec  : "Identifiants incorrects. Vérifiez votre saisie."
+    try {
+      // 2. Demander au serviceAuth de connecter identifiant + motDePasse.
+      // Note : On utilise .get() pour extraire la valeur String de la StringProperty
+      boolean estConnecte = serviceAuth.connecter(identifiant.get(), motDePasse.get());
+
+      // 3. Selon le résultat, publier un message clair dans statut
+      if (estConnecte) {
+        statut.set("Bienvenue " + identifiant.get() + " !");
+      } else {
+        statut.set("Identifiants incorrects. Vérifiez votre saisie.");
+      }
+    } catch (Exception e) {
+      // Sécurité supplémentaire : on s'assure qu'absolument aucune exception
+      // (ex: erreur réseau ou serveur injoignable) ne remonte vers la vue.
+      statut.set("Identifiants incorrects. Vérifiez votre saisie.");
+    }
   }
 }
